@@ -1,0 +1,1003 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+.gitattributes
+Contract.hc
+Definitions.hc
+Init.hc
+License.txt
+Output.hc
+Settings.json
+Test.hc
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path=".gitattributes">
+*.hc linguist-language=Javascript
+</file>
+
+<file path="Contract.hc">
+/******************************************************************************************
+*
+*         Circular Protocol
+*         CRC-0024 Smart Contract Template for standard fungible token 
+*         January 2024
+*
+*******************************************************************************************/
+
+/** 
+ *
+ *  TODO: Define CRC_Contract object 
+ *
+ *  Modify this template to build your own Token 
+ *
+ */
+
+var CRC_Contract = {
+
+/** 
+ * TODO: Contract Class Initialization; Initialize here yout contract properties
+ *
+ */
+  
+    _TotalSupply : 100000000.00,   // Token Total Supply
+        _Balance : 100000000.00,   // Initial Balance before sale
+           _Name : "MyToken",      // Token Name. It must match the project name in the settings 
+         _Symbol : "MTK",          // Asset Tiker.It must match the one in the settings 
+          _owner : "Owner wallet address", // Asset Owner Address
+         _OnSale : true,           // Token on sale flag
+           _Rate : 100,            // $CIRX or other selected Asset exchange rate
+  
+/** 
+ * Contract Constructor. It will be executed only once, when the contract is deployed.
+ *
+ */
+    _constructor: function() {
+      
+      // Create a new wallet instance
+      var Owner = Object.create(CRC_Wallet); 
+      
+      // Loads the Owner's Wallet
+      Owner.OpenWallet(this._owner);
+      
+      // Assignes the total Supply to the Owner
+      Owner.Balance = this._TotalSupply;
+      
+      // Updates the Owner's wallet
+      Owner.CloseWallet();
+    },
+  
+
+
+ /** 
+ * Returns the Contract Interface Type.
+ *
+ */  
+    __GetContractInterface: function () {
+      
+        println('{"ContractInterface" : "CRC-0024"}');
+      
+        return 'CRC-0024';
+    }, 
+    
+/** 
+ * Returns the total token supply.
+ *
+ */  
+    __GetTotalSupply: function () {
+      
+        println('{ "TotalSupply" : ' + this._TotalSupply + ' }');
+      
+        return this._TotalSupply;
+    },
+  
+    
+/** 
+ * Retrieves the total token circulating supply
+ *
+ */  
+    __GetCirculatingSupply: function () {
+      
+        println('{ "CirculatingSupply" : ' + (this._TotalSupply - this._Balance) + ' }');
+      
+        return this._TotalSupply - this._Balance;
+    },
+  
+  
+  
+/** 
+ * Retrieves the token name 
+ *
+ */ 
+__GetTokenName: function () {
+    
+    // priting the Token Name
+    println('Token Name : ' + this._Name);
+  
+    // we return for internal uses
+    return this._Name;
+},    
+
+
+  
+/** 
+ * Retrieves the token Symbol
+ *
+ */   
+__GetTokenSymbol: function () {
+    
+    // priting the Token Symbol
+    println('Token Symbol : ' + this._Symbol);
+  
+    // we return for internal uses
+    return this._Symbol;
+},   
+  
+  
+  
+/** 
+ * Retrieves the token balance for a specified wallet address
+ *
+ * address : hexadecimal wallet address '0x...' 
+ *
+ */  
+    __GetBalance: function (address) {
+      
+        // Creates a new wallet instance
+        var wallet = Object.create(CRC_Wallet);
+      
+        // Opens the specified wallet
+        if(wallet.OpenWallet(address)){
+          
+            // if the wallet is available prints out the balance
+            println('{ "Balance" : "' + wallet.Balance + ' '+ this._Symbol + '" }');
+            return wallet.Balance;
+        }
+        return -1;
+    },
+
+
+/** 
+ *  Active/Deactive Token sale
+ *
+ *  sale : true = Sale ON, false = sale OFF
+ *
+ */   
+    ActiveSale: function (sale) {
+        // If the sender address is the contract owner
+        if (msg.From == this._owner) {
+          
+          // sets the sale flag
+          this._OnSale = sale;
+          
+          // prints message
+          if(sale) println('Token Sale ON');
+          else     println('Token Sale OFF');
+          
+          return true;
+        }
+      
+        println('ActiveSale failed');
+        return false;
+    },
+  
+
+  
+/** 
+ *  Buys token through $CIRX
+ *
+ */   
+    Buy: function () {
+        // If are sent a positive amoutn of coins
+        if (msg.Amount > 0 && msg.Asset=='CIRX') {
+          
+          // Calculates the right amount of tokens
+          var amount = msg.Amount * this._Rate;
+          
+          // Creates a new wallet instance 
+          var Owner = Object.create(CRC_Wallet); 
+          
+          // Loads the owner's  wallet
+          Owner.OpenWallet(this._owner);
+          
+          // Create a new wallet instance 
+          var buyer = Object.create(CRC_Wallet); 
+          
+          // Opens the buyer's wallet
+          buyer.OpenWallet(msg.From);
+            
+          // If the wallet is available transfers the tokens to the recipient's Wallet
+          buyer.Balance += Number(amount);
+
+          // Removes the tokens out of the owner's wallet
+          Owner.Balance -= Number(amount);
+
+          // Removes the same amount  of tokens out of the contract's balance
+          this._Balance -= Number(amount);
+          
+          // close the wallets
+          Owner.CloseWallet();
+          buyer.CloseWallet();
+
+          // Print the message in JSON format
+          println('{ "transferred" : ' + amount + ' ' + this.symbol + ', "To" : "' + msg.From + '"}');
+
+          // now the CIRX will be subtracted by the sender wallet. 
+          return true;
+          
+        }
+      
+        println('ActiveSale failed');
+        return false;
+    },
+    
+      
+  
+/** 
+ *  Drops tokens from the Contract/Owner balance to a specified wallet
+ *
+ *  to : recipient's wallet address
+ *
+ *  amount : Amount of tokens being transferred
+ *
+ */  
+    Drop: function (to, amount) {
+      
+        // If the sender address is the contract owner
+        if (msg.From == this._owner && amount > 0) {
+            
+            // Creates a new wallet instance 
+            var Owner = Object.create(CRC_Wallet); 
+          
+            // Loads the owner's  wallet
+            Owner.OpenWallet(this._owner);
+          
+            // check if the owner has enough tokens for the drop
+            if(Owner.Balance < amount)
+            {
+                  // Low balance
+                  print("Low Balance\n");
+                  return false;
+            }
+          
+            // Create a new wallet instance 
+            var To = Object.create(CRC_Wallet); 
+          
+            // Opens the recipient's wallet
+            if(To.OpenWallet(to)){
+
+                  // If the wallet is available transfers the tokens to the recipient's Wallet
+                  To.Balance   += Number(amount);
+                  
+                  // Removes the tokens out of the owner's wallet
+                  Owner.Balance-= Number(amount);
+              
+                  // Removes the same amount  of tokens out of the contract's balance
+                  this._Balance -= Number(amount);
+
+                  // Print the message in JSON format
+                  println('{ "Dropped" : ' + amount + ', "To" : "' + To.Address + '"}');
+
+                  // close the wallets
+                  Owner.CloseWallet();
+                  To.CloseWallet();
+              
+                  return true;
+              
+            } else {
+              
+                  // Invalid Recipient Address
+                  print("Invalid Recipient\n");
+              
+                  return false;            
+            }
+        }
+      
+        // unauthorized Drop
+        print("Invalid Drop\n");
+      
+        return false;
+    },
+
+  
+/** 
+ *  Transfers tokens to a specified wallet
+ *
+ *  to : recipient's wallet address
+ *
+ *  amount : Amount of tokens being transferred
+ *
+ */ 
+    Transfer: function (to, amount) {
+        
+        // Createa a new wallet instance
+        var From = Object.create(CRC_Wallet); 
+      
+        // Opens the Sender's wallet
+        From.OpenWallet(msg.From);
+      
+        // If there are enough tokens and the amount is positive
+        if (From.Balance >= amount && amount > 0) {
+            
+            // Create a new wallet instance 
+            var To = Object.create(CRC_Wallet); 
+          
+            // Opens the recipient's wallet
+            if(To.OpenWallet(to)){
+              
+                // Transfers the tokens
+                From.Balance -= amount;
+                To.Balance   += amount;
+              
+                //Prints out the message 
+                println('{ "Transfered" : ' + amount + ', "To" : "' + To.Address + '"}');
+              
+                // Saves the wallets
+                From.CloseWallet();
+                To.CloseWallet();
+              
+                return true;
+            } else {
+              
+                // Invalid Recipient Address
+                print("Invalid Recipient\n");
+              
+                return false;    
+            }
+        }
+      
+        print("Transfer failed\n");
+      
+        return false;
+    },
+
+ 
+  
+/** 
+ *  Approves a new allowance
+ *
+ *  to : Allowance recipient's wallet address
+ *
+ *  amount : Amount of allowance authorization being created
+ *
+ */ 
+    Approve: function (to, amount) {
+      
+        // Create a new wallet instance
+        var To = Object.create(CRC_Wallet); 
+      
+        // Opens the recipient's wallet
+        if(To.OpenWallet(to)){
+          
+            // Adds a new allowance from the sender's wallet (from) for a specified amount of tokens
+            To.AddAllowance(msg.From, amount);
+          
+            //Print message on the Output
+            print(msg.From + " approved " + To.Address + " to spend " + amount + " " + this._Symbol + "\n");
+            
+            // Saves the wallet
+            To.CloseWallet();
+          
+            return true;
+          
+        } else {
+          
+            // Invalid Recipient Address
+            print("Invalid Recipient\n");
+          
+            return false;    
+          
+        }
+    },
+
+  
+/** 
+ *  Transfers tokens from an allowance
+ *
+ *  owner : Allowance owner's wallet address (who is paying)
+ *
+ *  to : Allowance recipient's wallet address (who is receiving)
+ *
+ *  amount : Amount of tokens being transferred from owner to recipient
+ *
+ */   
+    // transfer from the owner ************************************************************************ 
+    TransferFrom: function (owner, to, amount) {
+        
+          // Create a new wallet instance
+          var From = Object.create(CRC_Wallet); 
+      
+          // Open sender's wallet
+          From.OpenWallet(msg.From);
+      
+          // if the allowance is found and is enough to satisfy the transaction
+          if(From.SpendAllowance(owner, amount))
+          { 
+             // creates a new wallet instance
+             var Owner  = Object.create(CRC_Wallet);
+            
+             // Opens the owner's wallet             
+             if(Owner.OpenWallet(owner))
+             {
+                   // if the owner's balance is enough
+                   if (Owner.Balance >= amount && amount > 0) {
+                   
+                        // Create a new wallet instance
+                        var To = Object.create(CRC_Wallet); 
+                     
+                        // Opens the recipient's wallet
+                        if(To.OpenWallet(to)){
+                        
+                           // Transfers the tokens
+                           Owner.Balance -= amount;
+                           To.Balance    += amount;
+                          
+                           // Prints the output message
+                           println('{ "Transfered" : ' + amount + ', "To" : "' + To.Address + '"}');
+                          
+                           // Updates all the wallets 
+                           From.CloseWallet();
+                           Owner.CloseWallet();
+                           To.CloseWallet();
+                          
+                           return true;
+                         } 
+                             
+                         // Recipient address not opened
+                         print("Transfer failed: Wrong recipient address\n");
+                         return false;
+                           
+                   }
+                   // Owner didn't have enough tokens 
+                   print("Transfer failed: Balance low\n");
+                   return false;
+             }
+             // Owner wallet was not available
+             print("Transfer failed: Wrong Owne address\n");
+             return false;
+             
+          }
+          // Allowance not found or not enough to satisfy the transaction
+          print("Transfer failed: Allowance not too low or not found\n");
+          return false;
+    }
+};
+</file>
+
+<file path="Definitions.hc">
+/******************************************************************************************
+*
+*         Circular Protocol
+*         Smart Contract Standard utilities definitions 
+*         January 2024
+*
+*******************************************************************************************/
+
+/**
+ *  Smart Contract Version
+ *
+ */
+var _Contract_Version;
+
+/* Smart Contract Output Management *******************************************************/
+
+/** 
+ *  Output Global Variable
+ *
+ */
+var _Console_Output;
+
+_Console_Output = '';
+
+
+/**
+ *  Cleans the output string from previous messages
+ *
+ */
+function clo() {   _Console_Output = ''; }
+
+
+/**
+ *  Prints a new string into the smart contract output channel
+ *
+ *  message : a string or a number
+ *
+ */
+function print(message) { _Console_Output += message; }
+
+/**
+ *  prints a new line into the smart contract output channel
+ * 
+ *  message : a string or a number
+ *
+*/
+function println(message) { _Console_Output += message + "\n"; }
+
+
+/* Smart Contract State Management ********************************************************/
+
+/**
+ * List of data points that will be exported as persostent state
+ *
+ */
+var _Contract_State;
+_Contract_State = '';
+
+/**
+ * Saves the smart contract state for following execution
+ *
+ * obj : Object, which in this case will be the smart contract class
+ *
+ */
+function _Save_Contract_State(obj) {
+    var fields = {};
+    for (var prop in obj) {
+        fields[prop] = {
+            type: typeof obj[prop],
+            value: obj[prop]
+        };
+    }
+    return JSON.stringify(fields);
+}
+
+/**
+ * Extracts the global variables contract state to save it for future executions
+ *
+ */
+function _Extract_Global_State() {
+    var variables = [];
+    for (var prop in this) { // 'this' refers to the global object when in the global scope
+        var variable = {
+            Name: prop,
+            type: typeof this[prop],
+            value: this[prop]
+        };
+        variables.push(variable);
+    }
+    var result = { Variables: variables };
+    return JSON.stringify(result);
+}
+
+/**
+ * Loads the smart contract state from previous executions
+ *
+ * obj : Object, which in this case will be the smart contract class
+ *
+ * jsonString : json formated string representing the contract state
+ *
+ */
+function _Load_Contract_State(obj, jsonString) {
+    if(jsonString == '') return;
+    var parsedState = JSON.parse(jsonString);
+
+    // Iterate through the properties in parsedState and update CRC_Contract
+    for (var prop in parsedState) {
+        if (parsedState[prop].type != "function")
+        obj[prop] = parsedState[prop].value;
+    }
+}
+
+/* Transaction Request Info ***************************************************************/
+
+var CRC_Message = {        
+                 ID : '',  // Transaction ID (sha256 hash)
+               From : '',  // Sender wallet address
+                 To : '',  // Smart contract address
+          Timestamp : '',  // Transaction timestamp 
+               Type : '',  // Type of Transaction
+         Blockchain : '',  // Blockchain on which the transaction is being sent
+          Signature : '',  // Transaction Signature (already validated)
+            Payload : '',  // Transaction Payload (one of the methods of the contract class)
+             Amount : 0.0, // amount of CIRX sent to the contract
+           GasLimit : 0.0  // maximum amount of gas to execute the transaction
+}; 
+
+
+
+/* CRC-0024 Wallet Definition *************************************************************/
+
+var CRC_Wallet = { 
+           Address : '',   // Wallet Address
+             Notes : '',   // generic text field
+           Balance : 0.0,  // Balance of the current token
+           Allowances: {}, // Allowances
+         
+/**
+ * Loads the smart contract info from the physical wallet
+ *
+ * address : Wallet address
+ *
+ */ 
+  OpenWallet: function (address)
+    {
+      this.Address = address;
+      
+      var w  = LoadWallet(address);
+      
+      if(w.Data !== '') {
+          var data = JSON.parse(w.Data);
+          if ('Notes' in data)      { this.Notes = data.Notes;          }
+          if ('Balance' in data)    { this.Balance = data.Balance;      }
+          if ('Allowances' in data) { this.Allowances = data.Allowances;}
+      }
+
+      return this;
+    },
+
+/**
+ * Saves the smart contract the smart contract info in the physical wallet
+ *
+ */  
+  CloseWallet: function() {
+      // Create a new object to store the data
+      var dataObject = {
+           Address : this.Address,
+             Notes : this.Notes,
+           Balance : this.Balance,
+        Allowances : this.Allowances
+      };
+      // Convert the data object to a JSON string
+      var dataString = JSON.stringify(dataObject);
+      
+      // Use the SaveWallet function to save the updated wallet
+      SaveWallet(this.Address, dataString);
+    },
+  
+  
+/**
+ * Adds an allowance into the wallet allowances array. Creates a new allowance or updates the balance 
+ * of an existing one
+ *
+ * allowanceAddress : address of the wallet granting the allowance
+ *
+ * Amount : Amount of the allowance
+ *
+ */  
+  AddAllowance: function (allowanceAddress, Amount) {
+      // Check if an allowance with the same address already exists
+      if (this.Allowances.hasOwnProperty(allowanceAddress)) {
+        // If an allowance with the same address exists, add the allowanceAmount to the existing allowance
+        this.Allowances[allowanceAddress] += Amount;
+      } else {
+        // If no allowance with the same address exists, create a new allowance
+        this.Allowances[allowanceAddress] = Amount;
+      }
+
+    },
+
+  
+/**
+ * Spends an allowance into the wallet allowances array. Deletes the allowances that go to balance = 0
+ *
+ * allowanceAddress : address of the wallet granting the allowance
+ *
+ * amountToSpend : Amount that is being spent
+ *
+ */   
+  SpendAllowance: function (allowanceAddress, amountToSpend) {
+      // Check if an allowance with the specified address exists
+      if (this.Allowances.hasOwnProperty(allowanceAddress)) {
+        // Get the current allowance amount
+        var currentAllowance = this.Allowances[allowanceAddress];
+
+        // Calculate the new allowance amount after spending
+        var newAllowance = currentAllowance - amountToSpend;
+
+        // Check if the new allowance amount is greater than or equal to zero
+        if (newAllowance >= 0) {
+          // Update the allowance with the new amount
+          this.Allowances[allowanceAddress] = newAllowance;
+        } else {
+          // The allowance would go below zero, so it cannot be spent
+          // Remove the allowance from the Allowances object
+          delete this.Allowances[allowanceAddress];
+        }
+
+        // Return true to indicate successful spending
+        return true;
+      } else {
+        // The specified allowance address does not exist
+        // Return false to indicate that the spending is not allowed
+        return false;
+      }
+    },
+
+  
+/**
+ * Deletes an existing allowance
+ *
+ * allowanceAddress : address of the wallet granting the allowance
+ *
+ */  
+  DeleteAllowance: function (allowanceAddress) {
+      // Check if an allowance with the specified address exists
+      if (this.Allowances.hasOwnProperty(allowanceAddress)) {
+        // Remove the allowance from the Allowances object
+        delete this.Allowances[allowanceAddress];
+        // Return true to indicate successful deletion
+        return true;
+      } else {
+        // The specified allowance address does not exist
+        // Return false to indicate that the allowance was not found and deleted
+        return false;
+      }
+    }
+  
+};  
+
+
+/**
+ * Prints all the allowances present into a wallet
+ *
+ * wallet : Wallet Object
+ *
+ */
+  function printAllowances(Wallet) {
+    for (var allowanceAddress in Wallet.Allowances) {
+      if (Wallet.Allowances.hasOwnProperty(allowanceAddress)) {
+        var allowanceAmount = Wallet.Allowances[allowanceAddress];
+        println(allowanceAddress + ', ' + allowanceAmount);
+      }
+    }
+  }
+</file>
+
+<file path="Init.hc">
+/******************************************************************************************
+*
+*         Circular Protocol
+*         Smart Contract Input Definitions and Initializations 
+*         January 2024
+*
+*******************************************************************************************/
+
+/* Smart Contract Version */
+  Contract_Version = '1.0.1';
+
+
+/* TODO: Initialize here all the other variables ******************************************/
+</file>
+
+<file path="License.txt">
+MIT License
+
+Copyright (c) [year] Circular Global Ledgers, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS," WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+</file>
+
+<file path="Output.hc">
+/******************************************************************************************
+*
+*         Circular Protocol
+*         Smart Contract Output Definition
+*         January 2024
+*
+*******************************************************************************************/
+
+
+
+
+/** Printing output for debugging *********************************************************/
+
+if(msg.Type == "C_TYPE_HC_TEST")
+{
+  
+    /** TODO: Enter here anything that needs to be printed to debug your code */
+  
+    println('<br><span style="color:green;">MESSAGE INFO-------------------------------</span><br>');
+    println('Blockchain: <span style="color:red;">' + msg.Blockchain +'</span>');
+    println('ID:0x' + msg.ID);
+    println('From:0x' + msg.From);
+    println('To:0x' + msg.To);
+    println('Type:<span style="color:orange;">' + msg.Type +'</span>');
+    println('Timestamp:0x' + msg.Timestamp);
+    println('Signature:' + msg.Signature);
+}
+
+
+/* Extracts and stores the smart contract's execution state *******************************/
+_Contract_State = _Save_Contract_State(CRC_Contract);
+</file>
+
+<file path="Settings.json">
+{
+             "Version" : "1.0.1",
+    
+        "Project_Name" : "MyToken",
+        
+              "Symbol" : "MTk",
+        
+            "Language" : "JavaScript",
+
+          "Blockchain" : "0x8a20baa40c45dc5055aeb26197c203e576ef389d9acb171bd62da11dc5ad72b2",
+        
+       "Owner_Address" : "Enter here the owner wallet address",
+       
+      "Developer_Name" : "Enter here the developer Name",
+      
+   "Developer_Address" : "Enter here the developer Address",
+   
+     "Dev_Private_Key" : "Enter here the developer Private Key",
+     
+        "Testing_From" : "Enter here a testing known wallet address",
+       
+          "Testing_To" : "Enter here a testing known wallet address"
+}
+</file>
+
+<file path="Test.hc">
+/******************************************************************************************
+*
+*         Circular Protocol
+*         Smart Contract Endpoints Test
+*         January 2024
+*
+*******************************************************************************************/
+
+/**
+ * Here you can test the different contract's endpoints
+ *
+ * IMPORTANT: this piece of code will be executed only in debugging mode and it will 
+ * emulate the transaction payload. Transaction payloads have usually only one call,
+ * but the testing mode will allow you to add extra code creates the desired testing 
+ * conditions. It is important to undertand that in debugging mode, no effect will be
+ * produced on the wallet. In testing mode (transaction on the sandbox blockchain)
+ * the wallets will be affected by the transactions.
+/*
+
+/**
+ * Here you can assign manually the request details to recreate the desired conditions
+ * msg.Blockchain='0x8a20baa40c45dc5055aeb26197c203e576ef389d9acb171bd62da11dc5ad72b2';
+ * msg.ID='0x0000000000000000000000000000000000000000000'; 
+ * msg.From='enter here your desired From Address';
+ * msg.To='Text_Contract';
+ * msg.Type='';
+ * msg.Timestamp='';
+ * msg.Signature='';
+*/
+
+
+/** 1 - Contract constructor testing ******************************************************/
+
+//CRC_Contract._constructor();
+
+
+
+/** 2 - Request total token supply ********************************************************/
+
+CRC_Contract.__GetTotalSupply();
+
+
+
+/** 3 - Request total token circulating supply ********************************************/
+
+//CRC_Contract.__GetCirculatingSupply();
+
+
+
+
+/** 4 - Request total token circulating supply ********************************************/
+
+// CRC_Contract.__GetTokenName();
+
+
+
+  
+/** 5 - Request total token circulating supply ********************************************/
+  
+// CRC_Contract.__GetTokenSymbol();
+
+
+
+  
+/** 6 - Uncomment to test the GetBalance **************************************************/
+
+//CRC_Contract.__GetBalance('enter here wallet address');
+
+
+
+
+/** 7 - Drop testing **********************************************************************/
+
+// CRC_Contract.ActiveSale(sale);
+
+
+
+
+/** 8 - Drop testing **********************************************************************/
+
+// CRC_Contract.Buy();
+
+
+
+/** 9 - Drop testing **********************************************************************/
+
+// Assign to msg.From the owner address in order to  simulate a call from the contract's owner
+//msg.From = 'enter here owner address';
+
+// drop to a desired address
+//CRC_Contract.Drop('enter here wallet address', 1000);
+
+
+
+
+/** 10 - Uncomment to test the transfer ****************************************************/
+
+//CRC_Contract.Transfer('enter here wallet address', 1000);
+
+
+
+
+/** 11 - uncomment to test the Approve *****************************************************/
+
+//CRC_Contract.Approve('enter here wallet address', 100);
+
+
+
+
+/** 12 - Uncomment to test the TransferFrom ************************************************/
+
+//msg.From = 'enter here wallet address';
+//CRC_Contract.TransferFrom('enter here wallet address', 
+//                          'enter here wallet address', 100);
+</file>
+
+</files>
